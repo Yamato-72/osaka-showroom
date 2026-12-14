@@ -12,13 +12,13 @@ dialog{background:#f3f1e7;color:#1d332e;border:none;border-radius:12px;padding:2
 <section id="promo" class="full" aria-hidden="true"><img id="poster" class="poster" alt=""><video id="video" class="clip" muted playsinline preload="metadata"></video>
 <div id="maps" class="mapstack" hidden><img id="nowmap" alt=""><div class="dragmap"><img id="pastmap" alt=""></div><div class="divider"></div><span class="pastlabel">約6,000年前</span><span class="nowlabel">現在</span></div><div class="words"><small>ショールーム展示案内</small><h1 id="title"></h1><p id="where"></p></div><span id="source" class="source"></span></section>
 <button id="menu" aria-label="展示設定">展示設定</button>
-</main><dialog id="settings"><h2>展示設定</h2><p>大阪の時刻とアメダスの観測値で、6つの風景を約1分ずつ映します。3分ごとに展示案内が10秒入ります。</p><button id="full">全画面切替</button><button id="preview">次の展示案内を見る</button><button id="next">次の風景を見る</button><div class="soundpanel"><button id="sound"></button><label for="volume">音量</label><input id="volume" type="range" min="0" max="100" step="1"><output id="level" for="volume"></output></div><p id="feed"></p><details><summary>素材と出典</summary><p>舗装・コンクリート・石垣はPoly HavenのCC0素材「Asphalt 01」「Concrete Floor 01」「Japanese Stone Wall」を加工。白線と点字ブロックはこれらの素材をもとに制作したCGです。音は展示用に合成した環境音です。時計は日本標準時。気象庁アメダス大阪の観測値を加工して表示しています。</p><p>『水の記憶』と古地図は展示作品の抜粋。標高と現在図は国土地理院の地理院タイルを加工。古代の海岸線は展示用の模式図です。詳しい出典は隣の縦型ガイドからご覧いただけます。</p></details><p><button id="close">展示に戻る</button></p></dialog>
-<script id="bundle" type="application/json">{"shore":["./shore-1.webp","./shore-2.webp","./shore-3.webp","./shore-4.webp"],"scenes":[["./scenes-1-1.webp","./scenes-1-2.webp"],["./scenes-2-1.webp","./scenes-2-2.webp"],["./scenes-3-1.webp","./scenes-3-2.webp"],["./scenes-4-1.webp","./scenes-4-2.webp"],["./scenes-5-1.webp","./scenes-5-2.webp"]],"poster":"./poster.jpg","video":"./video.mp4","now":"./now.webp","past":"./past.webp"}</script>
+</main><dialog id="settings"><h2>展示設定</h2><p>大阪の時刻とアメダスの観測値で、8つの風景を約1分ずつ映します。3分ごとに展示案内が10秒入ります。</p><button id="full">全画面切替</button><button id="preview">次の展示案内を見る</button><button id="next">次の風景を見る</button><div class="soundpanel"><button id="sound"></button><label for="volume">音量</label><input id="volume" type="range" min="0" max="100" step="1"><output id="level" for="volume"></output></div><p id="feed"></p><details><summary>素材と出典</summary><p>舗装・コンクリート・石垣はPoly HavenのCC0素材「Asphalt 01」「Concrete Floor 01」「Japanese Stone Wall」を加工。白線・点字ブロック・側溝蓋・レンガ舗装はこれらの素材をもとに制作したCGです。音は展示用に合成した環境音です。時計は日本標準時。気象庁アメダス大阪の観測値を加工して表示しています。</p><p>『水の記憶』と古地図は展示作品の抜粋。標高と現在図は国土地理院の地理院タイルを加工。古代の海岸線は展示用の模式図です。詳しい出典は隣の縦型ガイドからご覧いただけます。</p></details><p><button id="close">展示に戻る</button></p></dialog>
+<script id="bundle" type="application/json">{"shore":["./shore-1.webp","./shore-2.webp","./shore-3.webp","./shore-4.webp"],"scenes":[["./scenes-1-1.webp","./scenes-1-2.webp"],["./scenes-2-1.webp","./scenes-2-2.webp"],["./scenes-3-1.webp","./scenes-3-2.webp"],["./scenes-4-1.webp","./scenes-4-2.webp"],["./scenes-5-1.webp","./scenes-5-2.webp"],["./scenes-6-1.webp","./scenes-6-2.webp"],["./scenes-7-1.webp","./scenes-7-2.webp"]],"poster":"./poster.jpg","video":"./video.mp4","now":"./now.webp","past":"./past.webp"}</script>
 <script>
 'use strict';
 const assets=JSON.parse(document.querySelector('#bundle').textContent);
 const $=id=>document.getElementById(id);
-const sceneNames=['縁石とアスファルト','コンクリートと金属','石垣の継ぎ目','横断歩道の白線','点字ブロックと歩道','石垣と水面'];
+const sceneNames=['縁石とアスファルト','コンクリートと金属','石垣の継ぎ目','横断歩道の白線','点字ブロックと歩道','鋳鉄の側溝蓋','レンガ舗装の目地','石垣と水面'];
 const zone=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const JST=9*3600000;
@@ -266,7 +266,7 @@ function tone(freq,at,duration,level,detune=0){
 function soundPhrase(){
  if(!ctx||ctx.state!=='running'||!enabled||document.hidden)return;
  const t=ctx.currentTime+.08;
- const roots=[146.83,130.81,110,164.81,123.47,146.83];
+ const roots=[146.83,130.81,110,164.81,123.47,130.81,138.59,146.83];
  const f=roots[scene], pitch=[1,1.5,2,1.125][phrase++%4];
  tone(f*pitch,t,6.3,.042);tone(f*pitch*1.5,t+1.35,5.8,.026,3);
  if(scene===1||scene===2)tone(f*3,t+.24,2.1,.024);
