@@ -3,17 +3,27 @@
 main{position:relative;isolation:isolate}#back,#surface,.full,.poster,.mapstack,.clip{position:absolute;inset:0;width:100%;height:100%}#back,.poster,.clip{object-fit:cover}#veil{position:absolute;inset:0;background:#151817;opacity:0;pointer-events:none;transition:opacity .85s ease}#surface{pointer-events:none}#readout{position:absolute;bottom:5%;left:4%;display:flex;flex-direction:column;gap:.5em;padding:1em 1.25em;background:#121b1bdb;border-left:2px solid #d4e0d1;border-radius:1px;font-size:clamp(12px,1.1vw,40px)}.live{display:flex;gap:.8em;align-items:baseline;line-height:1.15}.live strong{font-size:1.45em;letter-spacing:.1em}.live time{font:450 1.65em/1.1 Arial,sans-serif;letter-spacing:.015em;font-variant-numeric:tabular-nums}#detail{font-size:.78em;color:#d0d8d2;letter-spacing:.045em}
 #promo{background:#10201c;visibility:hidden;opacity:0;transition:opacity .65s;pointer-events:none}#promo.on{visibility:visible;opacity:1}.mapstack{background:#223837}.mapstack img{width:100%;height:100%;object-fit:cover}.dragmap{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut,46%)) 0 0)}.divider{position:absolute;top:0;bottom:0;left:var(--cut,46%);width:3px;background:#ffedbb}.divider:after{content:'↔';position:absolute;top:40%;left:50%;transform:translateX(-50%);padding:.3em .6em;background:#173c3b;color:#f6eed9;border:1px solid #e4dcc8;border-radius:99px;font-size:clamp(16px,1.2vw,38px)}
 .pastlabel,.nowlabel{position:absolute;top:7%;background:#172d2be6;font-size:clamp(14px,1.3vw,48px);padding:.4em .75em}.pastlabel{left:5%}.nowlabel{right:5%}
-#promo:after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#081311ed);pointer-events:none}.words{position:absolute;bottom:8%;left:5%;z-index:1}.words small{font-size:clamp(14px,1.25vw,44px);letter-spacing:.13em}.words h1{font:600 clamp(35px,4.4vw,170px)/1.2 "Yu Mincho",serif;margin:.16em 0 .12em}.words p{font-size:clamp(17px,1.65vw,62px);margin:0}.source{position:absolute;right:3%;bottom:2%;font-size:clamp(10px,.8vw,29px);color:#d1d7cf;z-index:1;text-align:right}
+#promo{--accent:#8ff1cf}
+#promo[data-exhibit="map"]{--accent:#ffdd97}
+#promo:after{content:'';position:absolute;inset:32% 0 0;background:linear-gradient(0deg,#081110 2%,rgba(6,17,16,.94) 19%,rgba(6,17,16,.58) 51%,transparent 90%);pointer-events:none}
+.words{position:absolute;left:5%;right:4%;bottom:8%;z-index:1;color:#fffdf4}
+.words small{display:flex;align-items:center;gap:.65em;font-weight:700;font-size:clamp(14px,1.5vw,64px);letter-spacing:.075em;color:var(--accent)}
+.words small:before{content:'';width:1.8em;height:.14em;background:currentColor}
+.words h1{font:700 clamp(28px,5.15vw,210px)/1.18 "Yu Gothic",Meiryo,sans-serif;letter-spacing:.015em;margin:.2em 0 .21em}
+#promo[data-phase="2"] .words h1{font-size:clamp(32px,6.3vw,255px)}
+.words p{font-size:clamp(16px,2.25vw,96px);font-weight:600;margin:0}
+.source{position:absolute;right:3%;bottom:1.7%;font-size:clamp(10px,.85vw,36px);color:#d1d7cf;z-index:1;text-align:right}
+.divider:after{font:700 2.25vw/1 Arial,sans-serif}
 #menu{position:absolute;top:2.6%;right:2.4%;border:1px solid #ffffff65;border-radius:2em;padding:.55em 1em;background:#101b1de0;color:#eff8ed;opacity:0;font-size:clamp(15px,1.1vw,32px);transition:opacity .25s}main.awake #menu,#menu:focus-visible{opacity:1}
 dialog{background:#f3f1e7;color:#1d332e;border:none;border-radius:12px;padding:26px;max-width:min(540px,90vw);max-height:85vh;overflow:auto}dialog::backdrop{background:#0716149c}dialog h2{margin:0 0 10px}dialog button{padding:10px 15px;border:1px solid #a8b5a7;background:#fffef7;border-radius:4px;margin:4px}dialog a{color:#255644}dialog p{line-height:1.65;margin:12px 0}#close{background:#214c40;color:white} [hidden]{display:none!important}
 .soundpanel{display:flex;align-items:center;flex-wrap:wrap;gap:.5em;border-top:1px solid #c3c9bd;margin-top:14px;padding-top:10px}.soundpanel input{width:110px;accent-color:#285546}.soundpanel output{font-variant-numeric:tabular-nums;min-width:3em}</style></head><body><main class="awake">
 <img id="back" alt=""><canvas id="surface"></canvas><canvas id="ripples" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" hidden></canvas><div id="veil"></div>
 <div id="readout"><div class="live"><strong>大阪</strong><time id="clock">--:--</time><span id="weather"></span></div><div id="detail"></div></div>
 <section id="promo" class="full" aria-hidden="true"><img id="poster" class="poster" alt=""><video id="video" class="clip" muted playsinline preload="metadata"></video>
-<div id="maps" class="mapstack" hidden><img id="nowmap" alt=""><div class="dragmap"><img id="pastmap" alt=""></div><div class="divider"></div><span class="pastlabel">約6,000年前</span><span class="nowlabel">現在</span></div><div class="words"><small>ショールーム展示案内</small><h1 id="title"></h1><p id="where"></p></div><span id="source" class="source"></span></section>
+<div id="maps" class="mapstack" hidden><img id="nowmap" alt=""><div class="dragmap"><img id="pastmap" alt=""></div><div class="divider"></div><span class="pastlabel">約6,000年前</span><span class="nowlabel">現在</span></div><div class="words"><small id="format"></small><h1 id="title"></h1><p id="where"></p></div><span id="source" class="source"></span></section>
 <button id="menu" aria-label="展示設定">展示設定</button>
-</main><dialog id="settings"><h2>展示設定</h2><p>大阪の時刻とアメダスの観測値で、8つの風景を約1分ずつ映します。3分ごとに展示案内が10秒入ります。</p><button id="full">全画面切替</button><button id="preview">次の展示案内を見る</button><button id="next">次の風景を見る</button><div class="soundpanel"><button id="sound"></button><label for="volume">音量</label><input id="volume" type="range" min="0" max="100" step="1"><output id="level" for="volume"></output></div><p id="fieldLabel"></p><p id="feed"></p><details><summary>素材と出典</summary><p>舗装・コンクリート・石垣はPoly HavenのCC0素材「Asphalt 01」「Concrete Floor 01」「Japanese Stone Wall」を加工。白線・点字ブロック・側溝蓋はこれらの素材をもとに制作したCGです。レンガはPoly Haven「<a href="https://polyhaven.com/a/brick_floor">Brick Floor</a>」（CC0）の4K素材をトリミングし、天候に合わせて照明を加工しています。時計は日本標準時。気象庁アメダス大阪の観測値を加工して表示しています。</p><p>『水の記憶』と古地図は展示作品の抜粋。標高と現在図は国土地理院の地理院タイルを加工。古代の海岸線は展示用の模式図です。詳しい出典は隣の縦型ガイドからご覧いただけます。</p><p>環境音は各地の録音を展示用に抜粋し、音量・フェード・再生間隔を調整しています。水音は<a href="https://freesound.org/people/TRP/sounds/568819/">TRP</a>、雨だれは<a href="https://freesound.org/people/mdsn/sounds/322579/">mdsn</a>（ともにCC0）。足音は<a href="https://freesound.org/people/AlexMurphy53/sounds/580433/">Footsteps - sneakers on concrete (walking) / AlexMurphy53</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。</p></details><p><button id="close">展示に戻る</button></p></dialog>
-<script id="bundle" type="application/json">{"shore":["./shore-1.webp","./shore-2.webp","./shore-3.webp","./shore-4.webp"],"scenes":[["./scenes-1-1.webp","./scenes-1-2.webp"],["./scenes-2-1.webp","./scenes-2-2.webp"],["./scenes-3-1.webp","./scenes-3-2.webp"],["./scenes-4-1.webp","./scenes-4-2.webp"],["./scenes-5-1.webp","./scenes-5-2.webp"],["./scenes-6-1.webp","./scenes-6-2.webp"],["./brick-photograph.webp","./brick-relief.webp"]],"poster":"./poster.jpg","video":"./video.mp4","now":"./now.webp","past":"./past.webp"}</script>
+</main><dialog id="settings"><h2>展示設定</h2><p>大阪の時刻とアメダスの観測値で、8つの風景を約1分ずつ映します。3分ごとに展示案内が10秒入ります。</p><button id="full">全画面切替</button><button id="preview">次の展示案内を見る</button><button id="next">次の風景を見る</button><div class="soundpanel"><button id="sound"></button><label for="volume">音量</label><input id="volume" type="range" min="0" max="100" step="1"><output id="level" for="volume"></output></div><p id="fieldLabel"></p><p id="feed"></p><details><summary>素材と出典</summary><p>舗装・コンクリート・石垣はPoly HavenのCC0素材「Asphalt 01」「Concrete Floor 01」「Japanese Stone Wall」を加工。白線・点字ブロック・側溝蓋はこれらの素材をもとに制作したCGです。レンガはPoly Haven「<a href="https://polyhaven.com/a/brick_floor">Brick Floor</a>」（CC0）の4K素材をトリミングし、天候に合わせて照明を加工しています。時計は日本標準時。気象庁アメダス大阪の観測値を加工して表示しています。</p><p>『水の記憶』と古地図は展示作品の抜粋。標高と現在図は国土地理院の地理院タイルを加工。古代の海岸線は展示用の模式図です。水系は<a href="https://geoshape.ex.nii.ac.jp/river/">国土数値情報河川データセット</a>（NII作成、国土交通省の国土数値情報を加工、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）をもとに描画。画像データソースはLandsat8画像（GSI, TSIC, GEO Grid/AIST）、Landsat8画像（courtesy of the U.S. Geological Survey）、海底地形（GEBCO）。家庭への配水は模式表現です。詳しい出典は縦型ガイドでご覧いただけます。</p><p>環境音は各地の録音を展示用に抜粋し、音量・フェード・再生間隔を調整しています。水音は<a href="https://freesound.org/people/TRP/sounds/568819/">TRP</a>、雨だれは<a href="https://freesound.org/people/mdsn/sounds/322579/">mdsn</a>（ともにCC0）。足音は<a href="https://freesound.org/people/AlexMurphy53/sounds/580433/">Footsteps - sneakers on concrete (walking) / AlexMurphy53</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。</p></details><p><button id="close">展示に戻る</button></p></dialog>
+<script id="bundle" type="application/json">{"shore":["./shore-1.webp","./shore-2.webp","./shore-3.webp","./shore-4.webp"],"scenes":[["./scenes-1-1.webp","./scenes-1-2.webp"],["./scenes-2-1.webp","./scenes-2-2.webp"],["./scenes-3-1.webp","./scenes-3-2.webp"],["./scenes-4-1.webp","./scenes-4-2.webp"],["./scenes-5-1.webp","./scenes-5-2.webp"],["./scenes-6-1.webp","./scenes-6-2.webp"],["./brick-photograph.webp","./brick-relief.webp"]],"poster":"./water-trailer.jpg","video":"./water-trailer.mp4","now":"./now.webp","past":"./past.webp"}</script>
 <script>
 'use strict';
 const assets=JSON.parse(document.querySelector('#bundle').textContent);
@@ -202,16 +212,50 @@ async function changeScene(){
  if(switching)return;switching=true;
  const veil=$('veil');veil.style.opacity='1';await new Promise(r=>setTimeout(r,850));await loadScene(choose());veil.style.opacity='0';switching=false
 }
+const trailers={
+ water:{
+   format:'4K映像三部作', destination:'4面マルチで見る',
+   headlines:['大阪の水は、どこから来る？','琵琶湖から、街の蛇口へ。','水の記憶'],
+   credit:'地理院タイル・NII河川データセットを加工 ／ 配水網は模式図'
+ },
+ map:{
+   format:'タッチ展示', destination:'110インチのSTUDIAで体験',
+   headlines:['昔の大阪、どこまでが海？','指でなぞると、海岸線が変わる。','触れる大阪の古地図'],
+   credit:'現在図・標高：地理院タイルを加工 ／ 古代の海岸線は模式図'
+ }
+};
 function ad(){
  if(adActive||switching){plan();return}
- stopTimers();adActive=true;soundMix();const map=adIndex++%2===1;
- $('maps').hidden=!map;$('video').hidden=map;$('poster').hidden=map;
- $('title').textContent=map?'触れる大阪の古地図':'水の記憶';
- $('where').textContent=map?'指で動かす、昔と今の海岸線 ｜ 110インチ STUDIA':'大阪の地形と水の流れをたどる ｜ 4面マルチで上映';
- $('source').textContent=map?'現在図・標高：国土地理院 地理院タイルを加工 ／ 古代の海岸線は模式図':'標高：国土地理院 地理院タイルを加工';
- $('readout').hidden=true;$('promo').classList.add('on');$('promo').setAttribute('aria-hidden','false');
- if(map){const start=performance.now();function slide(now){if(!adActive)return;const p=(now-start)/10000;$('maps').style.setProperty('--cut',(48+28*Math.sin(2*Math.PI*p))+'%');anim=requestAnimationFrame(slide)}slide(start)}
- else{const v=$('video');v.muted=true;v.currentTime=0;v.play().catch(()=>{v.hidden=true})}
+ stopTimers();adActive=true;soundMix();
+ const map=adIndex++%2===1;
+ const key=map?'map':'water', trailer=trailers[key], promo=$('promo'), v=$('video');
+ promo.dataset.exhibit=key;
+ $('maps').hidden=!map;v.hidden=map;$('poster').hidden=map;
+ $('format').textContent=trailer.format;
+ $('where').textContent=trailer.destination;
+ $('source').textContent=trailer.credit;
+ $('readout').hidden=true;
+ promo.classList.add('on');promo.setAttribute('aria-hidden','false');
+ if(!map){
+   v.muted=true;v.currentTime=0;
+   v.play().catch(()=>{if(v.paused)v.hidden=true});
+ }
+ const start=performance.now();
+ let lastPhase=-1;
+ function frame(now){
+   const elapsed=now-start, phase=elapsed<3000?0:elapsed<6000?1:2;
+   if(lastPhase!==phase){
+     promo.dataset.phase=phase;
+     $('title').textContent=trailer.headlines[phase];
+     lastPhase=phase;
+   }
+   if(map){
+     const sweep=clamp((elapsed-700)/5400,0,1);
+     $('maps').style.setProperty('--cut',(50-29*Math.sin(sweep*2*Math.PI))+'%');
+   }
+   anim=requestAnimationFrame(frame);
+ }
+ frame(start);
  adTimer=setTimeout(()=>{exitAd();changeScene();plan()},10000)
 }
 $('poster').src=assets.poster;$('video').src=assets.video;$('nowmap').src=assets.now;$('pastmap').src=assets.past;
@@ -304,5 +348,11 @@ addEventListener('pointerdown',unlockSound);addEventListener('keydown',unlockSou
 document.addEventListener('visibilitychange',()=>{soundMix();if(!document.hidden&&enabled)startSound()});
 soundControls();
 
-setupGL();loadScene(new URLSearchParams(location.search).get('scene')==='brick'?sceneNames.indexOf('レンガ舗装の目地'):shoreScene);wake();updateWeather();plan();startSound();setInterval(refresh,10000);setInterval(()=>{if(!online || Date.now()-lastSuccess>=600000)updateWeather()},60000);
+setupGL();loadScene(new URLSearchParams(location.search).get('scene')==='brick'?sceneNames.indexOf('レンガ舗装の目地'):shoreScene);wake();updateWeather();plan();startSound();
+const firstTrailer=new URLSearchParams(location.search).get('promo');
+if(firstTrailer==='water'||firstTrailer==='map'){
+ adIndex=firstTrailer==='map'?1:0;
+ ad();
+}
+setInterval(refresh,10000);setInterval(()=>{if(!online || Date.now()-lastSuccess>=600000)updateWeather()},60000);
 </script></body></html>
