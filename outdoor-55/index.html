@@ -1,0 +1,310 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17191a"><title>大阪｜街の境目</title><style>
+*{box-sizing:border-box}html,body,main{margin:0;width:100%;height:100%;overflow:hidden;background:#181a19;color:#fff;font-family:"Yu Gothic",Meiryo,sans-serif}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #a4dddb;outline-offset:3px}
+main{position:relative;isolation:isolate}#back,#surface,.full,.poster,.mapstack,.clip{position:absolute;inset:0;width:100%;height:100%}#back,.poster,.clip{object-fit:cover}#veil{position:absolute;inset:0;background:#151817;opacity:0;pointer-events:none;transition:opacity .85s ease}#surface{pointer-events:none}#readout{position:absolute;bottom:5%;left:4%;display:flex;flex-direction:column;gap:.5em;padding:1em 1.25em;background:#121b1bdb;border-left:2px solid #d4e0d1;border-radius:1px;font-size:clamp(12px,1.1vw,40px)}.live{display:flex;gap:.8em;align-items:baseline;line-height:1.15}.live strong{font-size:1.45em;letter-spacing:.1em}.live time{font:450 1.65em/1.1 Arial,sans-serif;letter-spacing:.015em;font-variant-numeric:tabular-nums}#detail{font-size:.78em;color:#d0d8d2;letter-spacing:.045em}
+#promo{background:#10201c;visibility:hidden;opacity:0;transition:opacity .65s;pointer-events:none}#promo.on{visibility:visible;opacity:1}.mapstack{background:#223837}.mapstack img{width:100%;height:100%;object-fit:cover}.dragmap{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut,46%)) 0 0)}.divider{position:absolute;top:0;bottom:0;left:var(--cut,46%);width:3px;background:#ffedbb}.divider:after{content:'↔';position:absolute;top:40%;left:50%;transform:translateX(-50%);padding:.3em .6em;background:#173c3b;color:#f6eed9;border:1px solid #e4dcc8;border-radius:99px;font-size:clamp(16px,1.2vw,38px)}
+.pastlabel,.nowlabel{position:absolute;top:7%;background:#172d2be6;font-size:clamp(14px,1.3vw,48px);padding:.4em .75em}.pastlabel{left:5%}.nowlabel{right:5%}
+#promo:after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#081311ed);pointer-events:none}.words{position:absolute;bottom:8%;left:5%;z-index:1}.words small{font-size:clamp(14px,1.25vw,44px);letter-spacing:.13em}.words h1{font:600 clamp(35px,4.4vw,170px)/1.2 "Yu Mincho",serif;margin:.16em 0 .12em}.words p{font-size:clamp(17px,1.65vw,62px);margin:0}.source{position:absolute;right:3%;bottom:2%;font-size:clamp(10px,.8vw,29px);color:#d1d7cf;z-index:1;text-align:right}
+#menu{position:absolute;top:2.6%;right:2.4%;border:1px solid #ffffff65;border-radius:2em;padding:.55em 1em;background:#101b1de0;color:#eff8ed;opacity:0;font-size:clamp(15px,1.1vw,32px);transition:opacity .25s}main.awake #menu,#menu:focus-visible{opacity:1}
+dialog{background:#f3f1e7;color:#1d332e;border:none;border-radius:12px;padding:26px;max-width:min(540px,90vw);max-height:85vh;overflow:auto}dialog::backdrop{background:#0716149c}dialog h2{margin:0 0 10px}dialog button{padding:10px 15px;border:1px solid #a8b5a7;background:#fffef7;border-radius:4px;margin:4px}dialog a{color:#255644}dialog p{line-height:1.65;margin:12px 0}#close{background:#214c40;color:white} [hidden]{display:none!important}
+.soundpanel{display:flex;align-items:center;flex-wrap:wrap;gap:.5em;border-top:1px solid #c3c9bd;margin-top:14px;padding-top:10px}.soundpanel input{width:110px;accent-color:#285546}.soundpanel output{font-variant-numeric:tabular-nums;min-width:3em}</style></head><body><main class="awake">
+<img id="back" alt=""><canvas id="surface"></canvas><canvas id="ripples" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" hidden></canvas><div id="veil"></div>
+<div id="readout"><div class="live"><strong>大阪</strong><time id="clock">--:--</time><span id="weather"></span></div><div id="detail"></div></div>
+<section id="promo" class="full" aria-hidden="true"><img id="poster" class="poster" alt=""><video id="video" class="clip" muted playsinline preload="metadata"></video>
+<div id="maps" class="mapstack" hidden><img id="nowmap" alt=""><div class="dragmap"><img id="pastmap" alt=""></div><div class="divider"></div><span class="pastlabel">約6,000年前</span><span class="nowlabel">現在</span></div><div class="words"><small>ショールーム展示案内</small><h1 id="title"></h1><p id="where"></p></div><span id="source" class="source"></span></section>
+<button id="menu" aria-label="展示設定">展示設定</button>
+</main><dialog id="settings"><h2>展示設定</h2><p>大阪の時刻とアメダスの観測値で、6つの風景を約1分ずつ映します。3分ごとに展示案内が10秒入ります。</p><button id="full">全画面切替</button><button id="preview">次の展示案内を見る</button><button id="next">次の風景を見る</button><div class="soundpanel"><button id="sound"></button><label for="volume">音量</label><input id="volume" type="range" min="0" max="100" step="1"><output id="level" for="volume"></output></div><p id="feed"></p><details><summary>素材と出典</summary><p>舗装・コンクリート・石垣はPoly HavenのCC0素材「Asphalt 01」「Concrete Floor 01」「Japanese Stone Wall」を加工。白線と点字ブロックはこれらの素材をもとに制作したCGです。音は展示用に合成した環境音です。時計は日本標準時。気象庁アメダス大阪の観測値を加工して表示しています。</p><p>『水の記憶』と古地図は展示作品の抜粋。標高と現在図は国土地理院の地理院タイルを加工。古代の海岸線は展示用の模式図です。詳しい出典は隣の縦型ガイドからご覧いただけます。</p></details><p><button id="close">展示に戻る</button></p></dialog>
+<script id="bundle" type="application/json">{"shore":["./shore-1.webp","./shore-2.webp","./shore-3.webp","./shore-4.webp"],"scenes":[["./scenes-1-1.webp","./scenes-1-2.webp"],["./scenes-2-1.webp","./scenes-2-2.webp"],["./scenes-3-1.webp","./scenes-3-2.webp"],["./scenes-4-1.webp","./scenes-4-2.webp"],["./scenes-5-1.webp","./scenes-5-2.webp"]],"poster":"./poster.jpg","video":"./video.mp4","now":"./now.webp","past":"./past.webp"}</script>
+<script>
+'use strict';
+const assets=JSON.parse(document.querySelector('#bundle').textContent);
+const $=id=>document.getElementById(id);
+const sceneNames=['縁石とアスファルト','コンクリートと金属','石垣の継ぎ目','横断歩道の白線','点字ブロックと歩道','石垣と水面'];
+const zone=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const JST=9*3600000;
+const jstDigits=t=>new Date(t+JST).toISOString().replace(/\D/g,'').slice(0,14);
+const decodeStamp=s=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10)-9,+s.slice(10,12));
+let weather=null, online=false, requesting=false, lastSuccess=0;
+const weatherKey='osaka-boundary-amedas-v1';
+try{const saved=JSON.parse(localStorage.getItem(weatherKey));if(saved&&Number.isFinite(saved.stamp))weather=saved}catch{}
+function fresh(w,t){return w&&w.stamp<=t+5*60000&&t-w.stamp<=40*60000}
+function observation(series){
+ const keys=Object.keys(series).filter(k=>/^\d{14}$/.test(k)).sort().reverse();
+ for(const key of keys){
+  const row=series[key];
+  const val=k=>Array.isArray(row[k])&&row[k][1]===0&&Number.isFinite(row[k][0])?row[k][0]:null;
+  if(val('temp')===null)continue;
+  return {stamp:decodeStamp(key),temp:val('temp'),rain:val('precipitation10m'),hourRain:val('precipitation1h'),sun:val('sun10m'),wind:val('wind')};
+ }
+ throw Error('欠測');
+}
+async function request(url,kind){
+ const ctrl=new AbortController(),id=setTimeout(()=>ctrl.abort(),18000);
+ try{const r=await fetch(url,{signal:ctrl.signal,cache:'no-cache',credentials:'omit'});if(!r.ok)throw Error('通信');return await r[kind]()}finally{clearTimeout(id)}
+}
+async function updateWeather(){
+ if(requesting)return;requesting=true;
+ try{
+ const root='https://www.jma.go.jp/bosai/amedas/data/';
+ const latest=Date.parse((await request(root+'latest_time.txt','text')).trim());
+ if(!Number.isFinite(latest))throw Error('更新時刻');
+ const s=jstDigits(latest),block=String(Math.floor(+s.slice(8,10)/3)*3).padStart(2,'0');
+ const next=observation(await request(root+'point/62078/'+s.slice(0,8)+'_'+block+'.json','json'));
+ if(!weather||next.stamp>=weather.stamp)weather=next;
+ online=true;lastSuccess=Date.now();try{localStorage.setItem(weatherKey,JSON.stringify(weather))}catch{}
+ }catch{online=false}finally{requesting=false;refresh()}
+}
+function solar(t){
+ const a=new Date(t+JST), doy=Math.floor((Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate())-Date.UTC(a.getUTCFullYear(),0,0))/86400000);
+ const g=2*Math.PI/365*(doy-1),lat=34.68*Math.PI/180;
+ const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const h=(a.getUTCHours()*60+a.getUTCMinutes()+eq+4*(135.52-135)-720)*Math.PI/720;
+ return [Math.sin(h)*Math.cos(dec),Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(h)];
+}
+function weatherText(w,day){
+ if(w.rain>0)return '降水あり';
+ if(day&&w.sun!==null&&w.sun>0)return '日差しあり';
+ if(w.rain===0)return '降水なし';
+ return '';
+}
+let scene=0,bag=[],wet=0,wetTime=Date.now(),initialized=false,program,gl,tex=[],quad,loc={},pictureTicket=0;
+const canvas=$('surface');
+const fragment=`precision highp float;
+varying vec2 uv;
+uniform sampler2D baseMap,geomMap;
+uniform vec2 sun;
+uniform float moisture,clearSky,kind;
+void main(){
+ vec3 c=texture2D(baseMap,uv).rgb,g=texture2D(geomMap,uv).rgb;
+ vec2 n=(g.rg-.5)*2.;float up=clamp(sun.y,0.,1.);float day=smoothstep(-.15,.16,sun.y);
+ vec2 dir=vec2(-sun.x*.78,.35+up*.4);
+ float relief=dot(n,dir)*.64;
+ float direct=day*clearSky;float organic=dot(c,vec3(.30,.58,.12));
+ float damp=moisture*clamp(1.08-.30*organic+.32*n.y,0.,1.);
+ vec3 ambient=mix(vec3(.35,.39,.44),vec3(.85,.87,.87),day);
+ vec3 warmth=mix(vec3(1.38,1.05,.80),vec3(1.08,1.065,1.),smoothstep(.02,.60,up));
+ vec3 lit=c*(ambient+direct*(.15+relief)*warmth)*(1.-.32*damp);
+ float metal=smoothstep(.84,.93,g.b);
+ lit+=metal*(.035+.14*day)*(.5+.5*sin(uv.x*7.+sun.x*4.));
+ lit+=damp*vec3(.08,.11,.13)*smoothstep(-.3,.65,n.y+.3*n.x);
+ if(kind<.5){
+   float dist=uv.y-(.78-.44*uv.x+.044);
+   float extent=clamp(.02/(up+.12),.018,.13)*(.55+.45*sun.x);
+   float shadow=step(0.,dist)*(1.-smoothstep(.0,extent,dist));
+   lit*=1.-shadow*direct*.42;
+ }
+ gl_FragColor=vec4(clamp(lit,0.,1.),1.);
+}`;
+function setupGL(){
+ try{
+ gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});
+ if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<4096)throw Error();
+ const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
+ program=gl.createProgram();
+ gl.attachShader(program,compile(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(.5+.5*p.x,.5-.5*p.y);gl_Position=vec4(p,0.,1.);}'));
+ gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error();gl.useProgram(program);
+ quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const attr=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
+ for(const key of ['sun','moisture','clearSky','kind','baseMap','geomMap'])loc[key]=gl.getUniformLocation(program,key);
+ for(let i=0;i<2;i++){const t=gl.createTexture();tex.push(t);gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);for(const [key,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,key,value);}
+ gl.uniform1i(loc.baseMap,0);gl.uniform1i(loc.geomMap,1);
+ }catch{gl=null;canvas.hidden=true}
+}
+const shoreScene=sceneNames.length-1;
+const shoreline=(()=>{
+ const canvas=$('ripples'),ctx=canvas.getContext('2d');
+ let mode=-1,shoreFrame=0;
+ let last=0, drops=[],intensity=0;
+function shorelineMotion(ts){
+ shoreFrame=0;
+ if(scene!==shoreScene||document.hidden||adActive)return;
+ if(!mode||mode===3||!ctx||matchMedia('(prefers-reduced-motion:reduce)').matches){ctx?.clearRect(0,0,canvas.width,canvas.height);drops=[];intensity=0;return}
+ shoreFrame=requestAnimationFrame(shorelineMotion);
+ if(document.hidden||ts-last<50)return;
+ const dt=Math.min(.12,(ts-last)/1000);last=ts;
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+ 
+ const target=[0,.24,1,0][mode];intensity+=(target-intensity)*Math.min(1,dt*1.4);
+ let add=intensity*dt*46;
+ while(add>0){if(Math.random()<add){const x=Math.random(),shore=.83-.105*x;drops.push({x,y:shore+.012+Math.random()*(1-shore-.012),age:0,size:Math.random()*.005+.003})}add--}
+ for(const d of drops){d.age+=dt;const stretch=w*d.size*(.2+d.age*2.1);ctx.beginPath();ctx.ellipse(d.x*w,d.y*h,stretch,Math.max(.25,stretch*.2),0,0,Math.PI*2);ctx.strokeStyle='rgba(202,218,208,'+Math.max(0,.31*(1-d.age))+')';ctx.lineWidth=Math.max(.5,w/2800);ctx.stroke()}
+ drops=drops.filter(d=>d.age<1)
+}
+
+ function stop(){
+   cancelAnimationFrame(shoreFrame);shoreFrame=0;mode=-1;drops=[];intensity=0;
+   canvas.hidden=true;ctx?.clearRect(0,0,canvas.width,canvas.height)
+ }
+ function update(w){
+   const next=w?.rain>0?(w.rain>=.5&&w.hourRain>=5||w.rain>=1?2:1):(w?.rain===0&&(w.hourRain>0||wet>.12)?3:0);
+   if(mode!==next){mode=next;$('back').src=assets.shore[next]}
+   if(!ctx)return;
+   const W=Math.max(1,Math.min(1920,Math.round(innerWidth*devicePixelRatio)));
+   if(canvas.width!==W){canvas.width=W;canvas.height=Math.round(W*9/16)}
+   canvas.hidden=false;
+   if(!shoreFrame&&!document.hidden&&!adActive)shorelineMotion(performance.now())
+ }
+ return {stop,update}
+})();
+function picture(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
+async function loadScene(i){
+ const ticket=++pictureTicket;scene=i;
+ if(i===shoreScene){canvas.hidden=true;refresh();return}
+ shoreline.stop();
+ $('back').src=assets.scenes[i][0];canvas.hidden=true;
+ if(gl&&!gl.isContextLost()){
+ try{const images=await Promise.all(assets.scenes[i].map(picture));if(ticket!==pictureTicket)return;
+ images.forEach((im,j)=>{gl.activeTexture(gl.TEXTURE0+j);gl.bindTexture(gl.TEXTURE_2D,tex[j]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im)});
+ if(gl.getError()!==gl.NO_ERROR)throw Error();canvas.hidden=false;}catch{canvas.hidden=true}
+ }
+ refresh()
+}
+function choose(){
+ if(!bag.length){
+ bag=sceneNames.map((_,i)=>i);
+ for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+ if(bag[bag.length-1]===scene){const last=bag.length-1;[bag[0],bag[last]]=[bag[last],bag[0]];}
+ }
+ return bag.pop()
+}
+function refresh(){
+ const t=Date.now(),s=solar(t),w=fresh(weather,t)?weather:null;
+ $('clock').textContent=zone.format(t);
+ $('weather').textContent=w?[weatherText(w,s[1]>.05),w.temp.toFixed(1)+'℃'].filter(Boolean).join('　'):'';
+ $('detail').textContent=sceneNames[scene]+'　·　'+(w?'観測 '+zone.format(w.stamp)+(online?'':'（保存値）'):weather?'気象データ更新待ち':requesting?'気象データ取得中':'気象データ未取得');
+ $('feed').textContent='気象庁アメダス「大阪」　'+(weather?'最終観測 '+new Date(weather.stamp).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'観測値未取得');
+ const target=w?clamp((w.rain||0)*.83+(w.hourRain||0)*.15,0,1):0;
+ if(!initialized&&w){wet=target;initialized=true}
+ const dt=clamp((t-wetTime)/1000,0,120);wetTime=t;wet+=(target-wet)*(1-Math.exp(-dt/(target>wet?65:700)));
+ const clear=w&&w.sun!==null?clamp(w.sun/10,0,1):.4;
+ $('back').style.filter='brightness('+(.51+.47*clamp((s[1]+.15)/.5,0,1)-wet*.14)+')';
+ soundMix();
+ if(scene===shoreScene){shoreline.update(w);return}
+ if(!gl||canvas.hidden||gl.isContextLost())return;
+ const W=Math.max(1,Math.min(3840,Math.round(innerWidth*devicePixelRatio))),H=Math.max(1,Math.min(2160,Math.round(innerHeight*devicePixelRatio)));
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+ gl.viewport(0,0,W,H);gl.uniform2f(loc.sun,...s);gl.uniform1f(loc.moisture,wet);gl.uniform1f(loc.clearSky,clear);gl.uniform1f(loc.kind,scene);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
+}
+let adIndex=0,adActive=false,switching=false,adTimer,cycleTimer,anim=0;
+let sceneTimer;
+function stopTimers(){clearTimeout(cycleTimer);clearInterval(sceneTimer)}
+function plan(){
+ stopTimers();
+ sceneTimer=setInterval(()=>{if(!adActive&&!switching)changeScene()},60000);
+ cycleTimer=setTimeout(()=>{clearInterval(sceneTimer);ad()},179800)
+}
+function exitAd(){
+ clearTimeout(adTimer);cancelAnimationFrame(anim);$('video').pause();$('promo').classList.remove('on');$('promo').setAttribute('aria-hidden','true');$('readout').hidden=false;adActive=false;
+}
+async function changeScene(){
+ if(switching)return;switching=true;
+ const veil=$('veil');veil.style.opacity='1';await new Promise(r=>setTimeout(r,850));await loadScene(choose());veil.style.opacity='0';switching=false
+}
+function ad(){
+ if(adActive||switching){plan();return}
+ stopTimers();adActive=true;soundMix();const map=adIndex++%2===1;
+ $('maps').hidden=!map;$('video').hidden=map;$('poster').hidden=map;
+ $('title').textContent=map?'触れる大阪の古地図':'水の記憶';
+ $('where').textContent=map?'指で動かす、昔と今の海岸線 ｜ 110インチ STUDIA':'大阪の地形と水の流れをたどる ｜ 4面マルチで上映';
+ $('source').textContent=map?'現在図・標高：国土地理院 地理院タイルを加工 ／ 古代の海岸線は模式図':'標高：国土地理院 地理院タイルを加工';
+ $('readout').hidden=true;$('promo').classList.add('on');$('promo').setAttribute('aria-hidden','false');
+ if(map){const start=performance.now();function slide(now){if(!adActive)return;const p=(now-start)/10000;$('maps').style.setProperty('--cut',(48+28*Math.sin(2*Math.PI*p))+'%');anim=requestAnimationFrame(slide)}slide(start)}
+ else{const v=$('video');v.muted=true;v.currentTime=0;v.play().catch(()=>{v.hidden=true})}
+ adTimer=setTimeout(()=>{exitAd();changeScene();plan()},10000)
+}
+$('poster').src=assets.poster;$('video').src=assets.video;$('nowmap').src=assets.now;$('pastmap').src=assets.past;
+$('menu').onclick=()=>$('settings').showModal();$('close').onclick=()=>$('settings').close();
+$('preview').onclick=()=>{$('settings').close();if(adActive)exitAd();ad()};
+$('next').onclick=()=>{$('settings').close();if(adActive)exitAd();changeScene();plan()};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();$('settings').close()}catch{$('full').textContent='全画面非対応'}};
+let hide;
+function wake(){document.querySelector('main').classList.add('awake');clearTimeout(hide);hide=setTimeout(()=>document.querySelector('main').classList.remove('awake'),4000)}
+addEventListener('pointermove',wake);addEventListener('pointerdown',wake);addEventListener('keydown',wake);addEventListener('resize',refresh);addEventListener('online',updateWeather);
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();canvas.hidden=true});canvas.addEventListener('webglcontextrestored',()=>{tex=[];setupGL();loadScene(scene)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();if(Date.now()-lastSuccess>600000)updateWeather()}});
+const soundPref='osaka-boundary-sound-v2';
+let volume=.26, enabled=true, ctx, master, air, rainBed, airFilter, rainFilter, motifTimer, phrase=0;
+try {
+ const prefs=JSON.parse(localStorage.getItem(soundPref));
+ if(prefs && typeof prefs.enabled==='boolean')enabled=prefs.enabled;
+ if(prefs && Number.isFinite(prefs.volume))volume=clamp(prefs.volume,0,1);
+}catch{}
+function saveSound(){
+ try{localStorage.setItem(soundPref,JSON.stringify({volume,enabled}))}catch{}
+}
+function soundControls(){
+ const ready=ctx&&ctx.state==='running';
+ const text=!enabled?'環境音をオンにする':ready?'環境音をオフにする':'環境音を開始';
+ $('sound').textContent=text;
+ $('volume').value=Math.round(volume*100);
+ $('level').textContent=Math.round(volume*100)+'%';
+}
+function soundMix(){
+ if(!ctx)return;
+ const t=ctx.currentTime;
+ const obs=fresh(weather,Date.now())?weather:null;
+ const rainfall=obs&&obs.rain>0?Math.min(1,obs.rain/3):0;
+ const breeze=obs?clamp((obs.wind||0)/9,0,1):.22;
+ const daylight=clamp(solar(Date.now())[1]*2+.3,0,1);
+ master.gain.setTargetAtTime(enabled&&!document.hidden?volume*.70:0,t,.5);
+ air.gain.setTargetAtTime((.10+.09*breeze+.06*daylight)*(adActive?.55:1),t,1.8);
+ airFilter.frequency.setTargetAtTime(240+160*breeze+(scene===3?95:0),t,2);
+ rainBed.gain.setTargetAtTime(rainfall*(scene===1?.19:.12),t,2.5);
+ rainFilter.frequency.setTargetAtTime(1450+1500*rainfall,t,2);
+}
+function tone(freq,at,duration,level,detune=0){
+ const osc=ctx.createOscillator(), gain=ctx.createGain();
+ osc.frequency.value=freq;osc.detune.value=detune;
+ gain.gain.setValueAtTime(.00001,at);
+ gain.gain.exponentialRampToValueAtTime(level,at+Math.min(1.3,duration*.22));
+ gain.gain.exponentialRampToValueAtTime(.00001,at+duration);
+ osc.connect(gain);gain.connect(master);osc.start(at);osc.stop(at+duration+.03);
+ osc.onended=()=>{osc.disconnect();gain.disconnect()};
+}
+function soundPhrase(){
+ if(!ctx||ctx.state!=='running'||!enabled||document.hidden)return;
+ const t=ctx.currentTime+.08;
+ const roots=[146.83,130.81,110,164.81,123.47,146.83];
+ const f=roots[scene], pitch=[1,1.5,2,1.125][phrase++%4];
+ tone(f*pitch,t,6.3,.042);tone(f*pitch*1.5,t+1.35,5.8,.026,3);
+ if(scene===1||scene===2)tone(f*3,t+.24,2.1,.024);
+}
+function noiseLayer(buffer,hz,type){
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+ src.buffer=buffer;src.loop=true;filter.type=type;filter.frequency.value=hz;filter.Q.value=.56;
+ gain.gain.value=0;src.connect(filter);filter.connect(gain);gain.connect(master);src.start(0,Math.random()*4);return [gain,filter];
+}
+async function startSound(){
+ if(!enabled)return;
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio){$('sound').textContent='この端末では音声非対応';return}
+ try{
+ if(!ctx){
+   ctx=new Audio();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+   const buf=ctx.createBuffer(2,ctx.sampleRate*6,ctx.sampleRate);
+   for(let c=0;c<2;c++){const data=buf.getChannelData(c);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}
+   [air,airFilter]=noiseLayer(buf,330,'lowpass');[rainBed,rainFilter]=noiseLayer(buf,2100,'bandpass');
+   ctx.onstatechange=()=>{soundControls();if(ctx.state==='running'){soundMix();soundPhrase()}};
+   motifTimer=setInterval(soundPhrase,11500);
+ }
+ if(ctx.state!=='running')await ctx.resume();
+ soundMix();soundControls();
+ }catch{soundControls()}
+}
+$('sound').onclick=()=>{
+ if(enabled&&ctx&&ctx.state==='running')enabled=false;else enabled=true;
+ saveSound();soundControls();soundMix();if(enabled)startSound();
+};
+$('volume').oninput=()=>{volume=Number($('volume').value)/100;saveSound();soundControls();if(enabled)startSound();soundMix()};
+function unlockSound(e){
+ if($('settings').contains(e.target)||e.target===$('menu'))return;
+ if(enabled&&(!ctx||ctx.state!=='running'))startSound()
+}
+addEventListener('pointerdown',unlockSound);addEventListener('keydown',unlockSound);
+document.addEventListener('visibilitychange',()=>{soundMix();if(!document.hidden&&enabled)startSound()});
+soundControls();
+
+setupGL();loadScene(shoreScene);wake();updateWeather();plan();startSound();setInterval(refresh,10000);setInterval(()=>{if(!online || Date.now()-lastSuccess>=600000)updateWeather()},60000);
+</script></body></html>
